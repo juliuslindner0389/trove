@@ -1,0 +1,6 @@
+.DS_Store
+.build/
+build/
+*.xcodeproj/
+Config/*.local
+Config/Local.xcconfig

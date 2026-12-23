@@ -1,0 +1,7 @@
+// Signs for this Mac only. A stable signature keeps the Full Disk Access permission across rebuilds:
+// put your own CODE_SIGN_IDENTITY and DEVELOPMENT_TEAM into Config/Local.xcconfig, which stays out of Git.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+// Where Trove looks for new versions, as owner/name on GitHub.
+TROVE_REPOSITORY = juliuslindner0389/trove
+#include? "Local.xcconfig"

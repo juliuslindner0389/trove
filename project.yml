@@ -1,0 +1,35 @@
+name: Trove
+options:
+  deploymentTarget: { macOS: "15.0" }
+packages:
+  FileCore: { path: FileCore }
+targets:
+  Trove:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies: [{ package: FileCore }]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleName: Trove
+        CFBundleShortVersionString: "0.1"
+        LSApplicationCategoryType: public.app-category.utilities
+        NSPrincipalClass: NSApplication
+        TroveRepository: $(TROVE_REPOSITORY)
+        NSDesktopFolderUsageDescription: Trove shows and searches the files on your desktop.
+        NSDocumentsFolderUsageDescription: Trove shows and searches the files in your Documents folder.
+        NSDownloadsFolderUsageDescription: Trove shows and searches the files in your Downloads folder.
+        NSRemovableVolumesUsageDescription: Trove shows the files on disks you connect.
+    configFiles: { Debug: Config/Signing.xcconfig, Release: Config/Signing.xcconfig }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.Trove
+        SWIFT_VERSION: "5"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        # A file manager must reach all files, so it cannot be sandboxed.
+        ENABLE_APP_SANDBOX: NO
+      configs:
+        # Without this the app holds the path of every source file, and with it the name of the user who built it.
+        Release: { DEPLOYMENT_POSTPROCESSING: YES, STRIP_INSTALLED_PRODUCT: YES, STRIP_STYLE: non-global }
