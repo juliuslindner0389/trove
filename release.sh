@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Publishes a new version that installed copies find by themselves: ./release.sh 0.2 "What is new"
-# Needs gh, xcodegen, and the certificate named in Config/Release.local (one line, ignored by Git).
+# Needs gh, xcodegen, python3, and the certificate named in Config/Release.local (one line, ignored by Git).
 set -euo pipefail
 cd "${0:h}"
 VERSION=${1:?version, such as 0.2}; NOTES=${2:?what is new}
@@ -32,8 +32,12 @@ for WORD in $WORDS; do
   if codesign -dvvv "$APP" 2>&1 | grep -v ^Executable= | found "$WORD"; then echo "Personal: in the signature. Nothing was published."; exit 1; fi
 done
 
-rm -f $OUT/Trove.zip; ditto -c -k --keepParent "$APP" $OUT/Trove.zip
+# The zip is for Trove's own updates, the disk image for people.
+rm -f $OUT/Trove.{zip,dmg}; ditto -c -k --keepParent "$APP" $OUT/Trove.zip
+TOOLS=build/tools; [[ -x $TOOLS/bin/dmgbuild ]] || { python3 -m venv $TOOLS; $TOOLS/bin/pip install -q --disable-pip-version-check dmgbuild==2.0.0; }
+$TOOLS/bin/dmgbuild -s Design/disk-image.py -D app="$APP" -D background=Design/disk-image.tiff Trove $OUT/Trove.dmg > $OUT.log 2>&1 || { tail -5 $OUT.log; exit 1; }
+codesign --timestamp=none --sign "$SIGN" $OUT/Trove.dmg
 git diff --cached --quiet || git commit -qm "Trove $VERSION"$'\n\n'"$NOTES"
 git tag "v$VERSION"
 git push -q origin HEAD "v$VERSION"
-gh release create "v$VERSION" $OUT/Trove.zip --title "Trove $VERSION" --notes "$NOTES"
+gh release create "v$VERSION" $OUT/Trove.dmg $OUT/Trove.zip --title "Trove $VERSION" --notes "$NOTES"

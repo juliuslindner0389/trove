@@ -14,7 +14,7 @@ A file manager for the Mac that finds everything, fast. It looks and works like 
 
 ## Install
 
-1. Download `Trove.zip` from the [latest release](../../releases/latest), open it and move Trove to your Applications folder.
+1. Download `Trove.dmg` from the [latest release](../../releases/latest), open it and drag Trove onto Applications.
 2. Open Trove. The first time, macOS says that it can't check the app: go to **System Settings > Privacy & Security** and click **Open Anyway**.
 3. For search in all folders, allow Trove under **Privacy & Security > Full Disk Access**.
 
